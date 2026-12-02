@@ -38,7 +38,7 @@ dependencies = [
   "mashumaro>=3.12,<4",
   "orjson>=3.11.2,<4",
   "PyJWT>=2.8.0,<3",
-  "python-dateutil>=2.9.0.post0,<3",
+  "python-dateutil>=4,<5",
   "tzlocal>=5.2,<6",
 ]
 
