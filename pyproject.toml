@@ -61,7 +61,7 @@ dev = [
   "pre-commit-hooks==6.0.0",
   "pytest==9.2.0",
   "pytest-asyncio==1.5.0",
-  "pytest-codspeed==5.0.4",
+  "pytest-codspeed==5.1.0",
   "pytest-cov==7.1.0",
   "ruff==0.17.6",
   "syrupy==7.0.4",
