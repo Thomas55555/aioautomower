@@ -6,7 +6,7 @@ from abc import ABC, abstractmethod
 from http import HTTPStatus
 from typing import Any
 
-import orjson
+import meteorjson as orjson
 from aiohttp import (
     ClientError,
     ClientResponse,
@@ -69,7 +69,7 @@ class AbstractAuth(ABC):
         return await AbstractAuth._raise_for_status(resp)
 
     async def _process_json_response(self, resp: ClientResponse) -> dict[str, Any]:
-        """Read and parse a JSON response using orjson."""
+        """Read and parse a JSON response using meteorjson."""
         try:
             raw = await resp.read()
             _LOGGER.debug("response=%s", raw.decode("utf-8"))

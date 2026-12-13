@@ -8,7 +8,7 @@ import zoneinfo
 from collections.abc import Callable
 from typing import Any, cast
 
-import orjson
+import meteorjson as orjson
 import tzlocal
 from aiohttp import ClientError, WSMessage, WSMsgType
 
