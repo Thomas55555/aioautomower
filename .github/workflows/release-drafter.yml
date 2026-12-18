@@ -6,9 +6,6 @@ on:
     # branches to consider in the event; optional, defaults to all
     branches:
       - main
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
