@@ -1,6 +1,7 @@
 ---
 name: Validate Release Drafter Configuration
 
+# yamllint disable-line rule:truthy
 on:
   pull_request:
     branches:
