@@ -23,7 +23,7 @@ version-resolver:
 tag-template: "v$RESOLVED_VERSION"
 name-template: "v$RESOLVED_VERSION"
 
-sort-by: merged_at
+sort-by: date
 sort-direction: descending
 prerelease: false
 include-pre-releases: false
