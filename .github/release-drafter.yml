@@ -2,24 +2,6 @@
 tag-prefix: "v"
 style: simple
 
-version-resolver:
-  major:
-    labels: ["breaking-change", "major"]
-  minor:
-    labels: ["new-feature", "minor"]
-  patch:
-    labels:
-      - "bugfix"
-      - "security"
-      - "performance"
-      - "refactor"
-      - "documentation"
-      - "maintenance"
-      - "ci"
-      - "dependencies"
-      - "enhancement"
-  default: patch
-
 tag-template: "v$RESOLVED_VERSION"
 name-template: "v$RESOLVED_VERSION"
 
@@ -32,21 +14,51 @@ filter-by-commitish: false
 pull-request-limit: 5
 categories:
   - title: "🚨 Breaking changes"
-    labels: ["breaking-change", "major"]
+    when:
+      labels: ["breaking-change", "major"]
   - title: "✨ New features"
-    labels: ["new-feature", "minor"]
+    when:
+      labels: ["new-feature", "minor"]
   - title: "🐛 Bug fixes"
-    labels: ["bugfix"]
+    when:
+      labels: ["bugfix"]
   - title: "🚀 Enhancements"
-    labels: ["enhancement", "refactor", "performance"]
+    when:
+      labels: ["enhancement", "refactor", "performance"]
   - title: "🧰 Maintenance"
-    labels: ["maintenance", "ci", "security"]
+    when:
+      labels: ["maintenance", "ci", "security"]
   - title: "📚 Documentation"
-    labels: ["documentation"]
+    when:
+      labels: ["documentation"]
   - title: "⬆️ Dependency updates"
-    labels: ["dependencies"]
+    when:
+      labels: ["dependencies"]
+  - type: version-resolver
+    semver-increment: major
+    when:
+      labels: ["breaking-change", "major"]
+  - type: version-resolver
+    semver-increment: minor
+    when:
+      labels: ["new-feature", "minor"]
+  - type: version-resolver
+    semver-increment: patch
+    when:
+      labels:
+        - "bugfix"
+        - "security"
+        - "performance"
+        - "refactor"
+        - "documentation"
+        - "maintenance"
+        - "ci"
+        - "dependencies"
+        - "enhancement"
+  - type: version-resolver
+    semver-increment: patch
 change-template: "- $CHANGE_TITLE @$CHANGE_AUTHOR (#$CHANGE_NUMBER)"
-change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
+change-title-escapes: '\\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
 
 template: |
   ## What’s Changed
