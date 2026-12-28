@@ -248,11 +248,11 @@ class MowerStates(StrEnum):
     RESTRICTED = "restricted"
 
 
-def deserialize_error_key(error_code: int) -> str | None:
-    """Convert an error code to a snake case error key."""
-    if error_code == 0:
-        return None
+def error_code_to_key(error_code: int) -> str:
+    """Convert an error code to a snake case error key.
 
+    Unknown codes are logged once and returned as UNKNOWN_ERROR.
+    """
     error = ERRORCODES.get(error_code)
     if error is None:
         if error_code not in _LOGGED_UNKNOWN_ERRORS:
@@ -268,6 +268,13 @@ def deserialize_error_key(error_code: int) -> str | None:
         return UNKNOWN_ERROR
 
     return snake_case(error)
+
+
+def deserialize_error_key(error_code: int) -> str | None:
+    """Convert the error code of a mower status, where 0 means no error."""
+    if error_code == 0:
+        return None
+    return error_code_to_key(error_code)
 
 
 @dataclass

@@ -1,6 +1,8 @@
 """Test automower session."""
 
 import asyncio
+import json
+import logging
 import re
 import zoneinfo
 from datetime import UTC, datetime, time, timedelta
@@ -35,6 +37,7 @@ from aioautomower.model import (
     SingleMessageData,
     Tasks,
 )
+from aioautomower.model.model_mower import UNKNOWN_ERROR
 from aioautomower.session import AutomowerSession
 
 from . import load_fixture, load_fixture_json
@@ -1073,3 +1076,63 @@ async def test_single_messages(automower_client: AbstractAuth) -> None:
     await automower_api.close()
     handle.reset_mock()
     assert not handle.called
+
+
+async def test_single_message_unknown_code(
+    automower_client: AbstractAuth, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Test that a message with an unknown code doesn't stop the listener."""
+    automower_api = AutomowerSession(automower_client, poll=False)
+    await automower_api.get_status()
+
+    handle = Mock()
+    automower_api.register_single_message_callback(handle)
+
+    message_event = load_fixture_json("events/message_event.json")
+    message_event["attributes"]["message"]["code"] = 9998
+
+    automower_api.auth.ws = AsyncMock(spec=ClientWebSocketResponse)
+    automower_api.auth.ws.closed = False
+    automower_api.auth.ws.receive = AsyncMock(
+        side_effect=[
+            WSMessage(WSMsgType.TEXT, json.dumps(message_event), None),
+            WSMessage(
+                WSMsgType.TEXT,
+                load_fixture("events/battery_event.json"),
+                None,
+            ),
+            WSMessage(WSMsgType.CLOSE, "", None),
+        ]
+    )
+
+    with caplog.at_level(logging.WARNING):
+        await automower_api.start_listening()
+        if TYPE_CHECKING:
+            assert automower_api.ws_task is not None
+        await asyncio.wait_for(automower_api.ws_task, timeout=1)
+        await asyncio.sleep(0)
+
+    handle.assert_called_once()
+    assert handle.call_args[0][0].attributes.message.code == UNKNOWN_ERROR
+    assert "Unknown mower error code detected: 9998." in caplog.text
+    # The event after the unknown message is still processed.
+    assert automower_api.data[MOWER_ID].battery.battery_percent == 77
+
+    await automower_api.close()
+
+
+async def test_async_get_messages_unknown_code(automower_client: AbstractAuth) -> None:
+    """Test that one unknown code doesn't discard the other messages."""
+    automower_api = AutomowerSession(automower_client, poll=False)
+    messages = load_fixture_json("message.json")
+    messages["data"]["attributes"]["messages"][0]["code"] = 9997
+    messages["data"]["attributes"]["messages"][1]["code"] = 0
+
+    with patch.object(automower_client, "get_json", AsyncMock(return_value=messages)):
+        result = await automower_api.async_get_messages(MOWER_ID)
+
+    assert [message.code for message in result.attributes.messages[:3]] == [
+        UNKNOWN_ERROR,
+        "unexpected_error",
+        "no_loop_signal",
+    ]
