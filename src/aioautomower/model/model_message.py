@@ -8,10 +8,7 @@ from enum import StrEnum
 
 from mashumaro import DataClassDictMixin, field_options
 
-from .model_mower import (
-    ERRORCODES,
-    snake_case,
-)
+from .model_mower import error_code_to_key
 from .utils import convert_timestamp_to_aware_datetime
 
 
@@ -39,7 +36,7 @@ class Message(DataClassDictMixin):
     )
     code: str = field(
         metadata=field_options(
-            deserialize=lambda x: snake_case(ERRORCODES.get(x)),
+            deserialize=error_code_to_key,
             alias="code",
         )
     )
